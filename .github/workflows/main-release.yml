@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: main-android-release
+  cancel-in-progress: false
+
 jobs:
   check-android-signing:
     name: Check Android signing setup
@@ -44,6 +48,24 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Calculate next app version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          latest_tag="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
+          if [[ -z "$latest_tag" ]]; then
+            version="1.0.1"
+          else
+            current="${latest_tag#v}"
+            IFS='.' read -r major minor patch <<< "$current"
+            version="$major.$minor.$((patch + 1))"
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -84,7 +106,7 @@ jobs:
         run: flutter pub get
 
       - name: Build signed release APK
-        run: flutter build apk --release --build-number "$GITHUB_RUN_NUMBER"
+        run: flutter build apk --release --build-name "${{ steps.version.outputs.value }}" --build-number "$GITHUB_RUN_NUMBER"
 
       - name: Name release APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/utilkart-release.apk
@@ -93,12 +115,13 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: main-${{ github.run_number }}-${{ github.sha }}-${{ github.run_attempt }}
+          tag_name: v${{ steps.version.outputs.value }}
           target_commitish: ${{ github.sha }}
-          name: UtilKart main build ${{ github.run_number }}
+          name: UtilKart ${{ steps.version.outputs.value }}
           body: |
             Automated Android prerelease from the `main` branch.
 
+            App version: `${{ steps.version.outputs.value }}`
             Commit: `${{ github.sha }}`
             Build number: `${{ github.run_number }}`
           prerelease: true

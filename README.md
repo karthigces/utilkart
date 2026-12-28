@@ -1,113 +1,73 @@
 # UtilKart
 
-A Flutter starter for an offline-first utilities app. The project uses a feature-first modular structure and keeps business logic separate from presentation.
+**Everyday tools, all in one place.** UtilKart is an offline-first Flutter app with practical calculators and simple decision-making tools. It has a colorful dark interface, and it saves supported inputs on your device so you can pick up where you left off.
 
-## Included in this starter
+## 🧰 Utilities
 
-- Flutter + Dart
-- Riverpod for state management and dependency injection
-- GoRouter for navigation
-- Material 3 themes with Premium Neon dark-mode home experience
-- Home screen with utility catalogue
-- Days calculator
-- BMI calculator
-- Daily Nutrition Calculator MVP (estimated energy and macronutrient targets)
-- Dice roller and coin toss with local result persistence
-- Name wheel with locally saved entries
-- Device-local persistence for calculator inputs and selected dates
-- Unit tests for calculation logic
-- No backend, account system, ads SDK, or billing SDK included yet
+| Icon | Utility | What it does |
+| --- | --- | --- |
+| 📅 | **Days calculator** | Count the days between two dates. |
+| 🌙 | **Chandrashtama day** | Choose your rasi to check whether today is a Chandrashtama day and see upcoming dates. The current calendar data covers 2027. |
+| ⚖️ | **BMI calculator** | Estimate BMI from your height and weight. |
+| 🥗 | **Daily nutrition** | Estimate daily energy needs and suggested macronutrient targets from your details and goals. |
+| 🎲 | **Dice roller** | Roll a six-sided die. |
+| 🪙 | **Coin toss** | Flip a coin to get heads or tails. |
+| 🎡 | **Name wheel** | Add names and spin to choose one at random. |
 
-## Requirements
+## ✨ App details
 
-- Flutter SDK (stable)
-- Dart SDK compatible with `pubspec.yaml`
-- Android toolchain for Android builds
+- Works offline; no account or backend is required.
+- Saves supported calculator inputs, selected dates, and name-wheel entries on the device.
+- Includes a privacy screen where saved app data can be cleared.
+- Built with Flutter, Dart, Riverpod, GoRouter, and Material 3.
 
-## Run locally
+## 📲 Get UtilKart
 
-```bash
+Download the latest Android APK from [GitHub Releases](https://github.com/karthigces/utilkart/releases). On your Android device, open the downloaded APK and follow the installation prompts. Android may ask you to allow installs from your browser or file manager.
+
+## 🚀 Run from source
+
+### Requirements
+
+- Flutter SDK on the stable channel
+- Android Studio or Android SDK for Android builds
+- Xcode for iOS builds on macOS
+
+### Start the app
+
+```sh
 flutter pub get
-dart format .
-flutter analyze
-flutter test
-flutter run
+flutter devices
+flutter run -d <device-id>
 ```
 
-## Project structure
+To build a release APK locally:
+
+```sh
+flutter build apk --release
+```
+
+## 🤖 GitHub releases
+
+The workflow in `.github/workflows/main-release.yml` can build a signed Android APK and publish a prerelease when changes reach `main`. It can also be started manually from the repository’s **Actions** tab. Android signing secrets must be configured first; see [the release setup guide](docs/GITHUB_ACTIONS_RELEASE.md).
+
+## 🗂️ Project layout
 
 ```text
 lib/
-  app/                 App composition, router and theme
-  core/                Shared UI and cross-cutting primitives
-  features/
-    home/
-    days_calculator/
-      domain/
-      presentation/
-    bmi_calculator/
-      domain/
-      presentation/
-    nutrition_calculator/
-      domain/
-      presentation/
-  main.dart
-
-test/
-  features/
-    days_calculator/
-    bmi_calculator/
-    nutrition_calculator/
+  app/          App setup, routing, and theme
+  core/         Shared widgets and utilities
+  features/     Individual app tools and screens
+assets/
+  data/         Utility data, including the 2027 Chandrashtama calendar
+  icons/        SVG icons
+docs/           Release and privacy documentation
 ```
 
-## Adding a new utility
+## 🔒 Privacy
 
-1. Create `lib/features/<feature_name>/`.
-2. Put pure calculation rules and models in `domain/`.
-3. Put screens and widgets in `presentation/`.
-4. Add a route in `lib/app/app_router.dart`.
-5. Add a catalogue entry in `lib/features/home/presentation/home_screen.dart`.
-6. Add unit tests for domain logic before wiring the UI.
+UtilKart’s current utilities run on-device. Calculator inputs and saved tool entries use local storage; there is no account or cloud sync. See [the privacy policy](docs/PRIVACY_POLICY.md) for details.
 
-Keep calculation code independent of Flutter wherever possible. Do not call advertising, billing, storage, or network SDKs directly from feature screens.
+## 🩺 Nutrition estimate note
 
-## Architecture decisions
-
-- **Feature-first modular monolith:** one app, independently organized features. No microservices.
-- **Riverpod:** used for state and dependency injection; avoid service locators unless a concrete need appears.
-- **GoRouter:** central route definitions.
-- **Offline-first:** current utilities run locally. Add remote services only when a user-facing requirement needs them.
-- **Storage:** `shared_preferences` keeps the last-used calculator inputs, dates, name wheel entries, and random tool results on-device. There is no account or cloud sync. A privacy screen lets the user clear saved values.
-
-## Security baseline
-
-- Never put private API keys, signing keys, or service credentials in the Flutter client.
-- Minimize permissions and collected data.
-- Validate all user inputs and bound numeric ranges.
-- Keep dependencies current and review package changes.
-- Use HTTPS for any future network communication.
-- Do not treat a locally stored premium flag as proof of purchase.
-- Add purchase verification and restore flows before releasing paid entitlements.
-- Review AdMob consent, child-directed audience settings, and applicable privacy requirements before enabling ads.
-- Run `flutter analyze`, tests, and dependency audits in CI.
-
-## Nutrition calculator scope and safety
-
-The included nutrition calculator estimates BMR using the Mifflin–St Jeor equation, estimates daily energy expenditure using an activity multiplier, and provides a configurable macro split. It is an educational estimate, not a diagnosis or medical prescription. It does not yet calculate micronutrient RDAs. Those values need a carefully sourced, age/sex/life-stage-specific reference dataset and review before release.
-
-The calorie target applies a conservative goal adjustment for weight gain/loss. Do not use this calculator for children, pregnancy, lactation, eating-disorder treatment, or medical nutrition therapy without a clinician-reviewed design.
-
-## Before production
-
-This is a starter scaffold, not a production-certified release. Before publishing:
-- Confirm dependency versions against the then-current stable Flutter ecosystem.
-- Add CI workflows, accessibility review, localization, crash reporting/privacy review.
-- Add golden/widget/integration tests as the UI grows.
-- Complete security and store-policy reviews.
-- Validate nutrition formulas and reference data with qualified sources.
-
-See [docs/PLAY_STORE_RELEASE.md](docs/PLAY_STORE_RELEASE.md) for Android signing and Play Console preparation. The privacy policy draft is in [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md).
-
-## UI direction
-
-The app uses midnight navy surfaces with violet, cyan, teal, and amber accents. The home screen presents the calculators and random choice tools as distinct cards. Dark mode is the current default.
+The nutrition calculator provides estimates for general informational use. It is not a medical diagnosis or a treatment plan. Do not rely on it for medical nutrition care without guidance from a qualified clinician.

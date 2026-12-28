@@ -1,4 +1,7 @@
-enum BiologicalSex { male, female }
+enum BiologicalSex {
+  male,
+  female,
+}
 
 enum ActivityLevel {
   sedentary(1.2, 'Sedentary'),
@@ -8,11 +11,16 @@ enum ActivityLevel {
   extra(1.9, 'Extra active');
 
   const ActivityLevel(this.multiplier, this.label);
+
   final double multiplier;
   final String label;
 }
 
-enum NutritionGoal { maintain, lose, gain }
+enum NutritionGoal {
+  maintain,
+  lose,
+  gain,
+}
 
 class NutritionInput {
   const NutritionInput({
@@ -56,27 +64,50 @@ class NutritionCalculator {
   const NutritionCalculator();
 
   NutritionResult calculate(NutritionInput input) {
+    // 1. Validate input
+
     if (input.ageYears < 18 || input.ageYears > 100) {
-      throw ArgumentError('This MVP supports adults aged 18–100 only.');
+      throw ArgumentError(
+        'This calculator supports adults aged 18–100 only.',
+      );
     }
+
     if (!input.heightCm.isFinite ||
         input.heightCm < 100 ||
         input.heightCm > 250) {
-      throw ArgumentError('Enter a valid height between 100 and 250 cm.');
+      throw ArgumentError(
+        'Enter a valid height between 100 and 250 cm.',
+      );
     }
+
     if (!input.weightKg.isFinite ||
         input.weightKg < 25 ||
         input.weightKg > 350) {
-      throw ArgumentError('Enter a valid weight between 25 and 350 kg.');
+      throw ArgumentError(
+        'Enter a valid weight between 25 and 350 kg.',
+      );
     }
 
-    // Mifflin–St Jeor equation. Sex here is the equation's male/female coefficient.
+    // 2. Calculate BMI
+
+    final heightInMeters = input.heightCm / 100;
+
+    final bmi = input.weightKg / (heightInMeters * heightInMeters);
+
+    // 3. Calculate BMR using Mifflin-St Jeor equation
+
     final sexOffset = input.sex == BiologicalSex.male ? 5.0 : -161.0;
+
     final bmr = (10 * input.weightKg) +
         (6.25 * input.heightCm) -
         (5 * input.ageYears) +
         sexOffset;
+
+    // 4. Calculate maintenance calories
+
     final maintenance = bmr * input.activityLevel.multiplier;
+
+    // 5. Adjust calories based on goal
 
     final target = switch (input.goal) {
       NutritionGoal.maintain => maintenance,
@@ -84,20 +115,54 @@ class NutritionCalculator {
       NutritionGoal.gain => maintenance + 250,
     };
 
-    // Starter macro split: 20% protein, 50% carbohydrate, 30% fat.
-    // This is a configurable general-purpose split, not a clinical prescription.
-    final proteinCalories = target * 0.20;
-    final carbohydrateCalories = target * 0.50;
-    final fatCalories = target * 0.30;
+    if (!target.isFinite || target <= 0) {
+      throw ArgumentError(
+        'Unable to calculate a valid calorie target.',
+      );
+    }
+
+    // 6. Calculate protein based on body weight and activity
+
+    final proteinPerKg = switch (input.activityLevel) {
+      ActivityLevel.sedentary => 0.8,
+      ActivityLevel.light => 1.0,
+      ActivityLevel.moderate => 1.4,
+      ActivityLevel.very => 1.6,
+      ActivityLevel.extra => 1.8,
+    };
+
+    final proteinGrams = input.weightKg * proteinPerKg;
+
+    final proteinCalories = proteinGrams * 4;
+
+    // 7. Calculate fat: 25% of total calories
+
+    final fatCalories = target * 0.25;
+
+    final fatGrams = fatCalories / 9;
+
+    // 8. Calculate carbohydrates from remaining calories
+
+    final carbohydrateCalories = target - proteinCalories - fatCalories;
+
+    if (carbohydrateCalories <= 0) {
+      throw ArgumentError(
+        'Calorie target is too low for the calculated macros.',
+      );
+    }
+
+    final carbohydrateGrams = carbohydrateCalories / 4;
+
+    // 9. Return results
 
     return NutritionResult(
-      bmi: input.weightKg / ((input.heightCm / 100) * (input.heightCm / 100)),
+      bmi: bmi,
       bmrKcal: bmr,
       maintenanceKcal: maintenance,
       targetKcal: target,
-      proteinGrams: proteinCalories / 4,
-      carbohydrateGrams: carbohydrateCalories / 4,
-      fatGrams: fatCalories / 9,
+      proteinGrams: proteinGrams,
+      carbohydrateGrams: carbohydrateGrams,
+      fatGrams: fatGrams,
     );
   }
 }

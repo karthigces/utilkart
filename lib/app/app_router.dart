@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/bmi_calculator/presentation/bmi_screen.dart';
+import '../features/chandrastama/presentation/chandrastama_screen.dart';
 import '../features/coin_toss/presentation/coin_toss_screen.dart';
 import '../features/dice/presentation/dice_screen.dart';
 import '../features/days_calculator/presentation/days_screen.dart';
@@ -13,6 +14,10 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
     GoRoute(path: '/days', builder: (context, state) => const DaysScreen()),
+    GoRoute(
+      path: '/chandrastama',
+      builder: (context, state) => const ChandrastamaScreen(),
+    ),
     GoRoute(path: '/dice', builder: (context, state) => const DiceScreen()),
     GoRoute(
       path: '/coin-toss',

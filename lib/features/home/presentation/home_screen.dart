@@ -18,6 +18,15 @@ class HomeScreen extends StatelessWidget {
       tint: Color(0xFF173A43),
     ),
     _Tool(
+      title: 'Chandrashtama day',
+      subtitle: 'See today and your next period',
+      category: 'ASTROLOGY',
+      route: '/chandrastama',
+      icon: Icons.nights_stay_rounded,
+      accent: Color(0xFFC0A5FF),
+      tint: Color(0xFF302853),
+    ),
+    _Tool(
       title: 'BMI calculator',
       subtitle: 'Get a quick BMI estimate',
       category: 'HEALTH',
@@ -108,7 +117,7 @@ class HomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
-                        '06 READY',
+                        '07 READY',
                         style: TextStyle(
                           color: Color(0xFF8E9DBF),
                           fontSize: 10,

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/local_preferences.dart';
 import '../../../core/widgets/neon_components.dart';
 import '../domain/nutrition_calculator.dart';
 
@@ -19,6 +22,87 @@ class _NutritionScreenState extends State<NutritionScreen> {
   NutritionGoal _goal = NutritionGoal.maintain;
   NutritionResult? _result;
   String? _error;
+  final Set<String> _editedFields = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreInputs();
+  }
+
+  Future<void> _restoreInputs() async {
+    final values = await Future.wait<Object?>([
+      LocalPreferences.getString('nutrition.age'),
+      LocalPreferences.getString('nutrition.height'),
+      LocalPreferences.getString('nutrition.weight'),
+      LocalPreferences.getInt('nutrition.sex'),
+      LocalPreferences.getInt('nutrition.activity'),
+      LocalPreferences.getInt('nutrition.goal'),
+    ]);
+    if (!mounted) return;
+
+    setState(() {
+      if (!_editedFields.contains('nutrition.age') && values[0] is String) {
+        _age.text = values[0] as String;
+      }
+      if (!_editedFields.contains('nutrition.height') && values[1] is String) {
+        _height.text = values[1] as String;
+      }
+      if (!_editedFields.contains('nutrition.weight') && values[2] is String) {
+        _weight.text = values[2] as String;
+      }
+      final sex = values[3];
+      if (!_editedFields.contains('nutrition.sex') &&
+          sex is int &&
+          sex >= 0 &&
+          sex < BiologicalSex.values.length) {
+        _sex = BiologicalSex.values[sex];
+      }
+      final activity = values[4];
+      if (!_editedFields.contains('nutrition.activity') &&
+          activity is int &&
+          activity >= 0 &&
+          activity < ActivityLevel.values.length) {
+        _activity = ActivityLevel.values[activity];
+      }
+      final goal = values[5];
+      if (!_editedFields.contains('nutrition.goal') &&
+          goal is int &&
+          goal >= 0 &&
+          goal < NutritionGoal.values.length) {
+        _goal = NutritionGoal.values[goal];
+      }
+    });
+  }
+
+  void _saveString(String key, String value) {
+    _editedFields.add(key);
+    unawaited(LocalPreferences.setString(key, value));
+  }
+
+  void _saveInt(String key, int value) {
+    _editedFields.add(key);
+    unawaited(LocalPreferences.setInt(key, value));
+  }
+
+  Future<void> _persistInputs() async {
+    _editedFields.addAll([
+      'nutrition.age',
+      'nutrition.height',
+      'nutrition.weight',
+      'nutrition.sex',
+      'nutrition.activity',
+      'nutrition.goal',
+    ]);
+    await Future.wait<void>([
+      LocalPreferences.setString('nutrition.age', _age.text),
+      LocalPreferences.setString('nutrition.height', _height.text),
+      LocalPreferences.setString('nutrition.weight', _weight.text),
+      LocalPreferences.setInt('nutrition.sex', _sex.index),
+      LocalPreferences.setInt('nutrition.activity', _activity.index),
+      LocalPreferences.setInt('nutrition.goal', _goal.index),
+    ]);
+  }
 
   @override
   void dispose() {
@@ -28,7 +112,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     super.dispose();
   }
 
-  void _calculate() {
+  Future<void> _calculate() async {
     final age = int.tryParse(_age.text.trim());
     final height = double.tryParse(_height.text.trim());
     final weight = double.tryParse(_weight.text.trim());
@@ -39,6 +123,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
       });
       return;
     }
+
+    await _persistInputs();
+    if (!mounted) return;
 
     try {
       final result = const NutritionCalculator().calculate(
@@ -75,13 +162,19 @@ class _NutritionScreenState extends State<NutritionScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const _FormSectionTitle(
-                  title: 'YOUR DETAILS', icon: Icons.person_outline_rounded),
+                title: 'YOUR DETAILS',
+                icon: Icons.person_outline_rounded,
+                accent: Color(0xFFB59BFF),
+              ),
               const SizedBox(height: 16),
               NeonInput(
                   controller: _age,
                   label: 'Age',
                   hint: 'e.g. 30',
-                  suffix: 'years'),
+                  suffix: 'years',
+                  icon: Icons.cake_outlined,
+                  accent: const Color(0xFFB59BFF),
+                  onChanged: (value) => _saveString('nutrition.age', value)),
               const SizedBox(height: 17),
               Row(
                 children: [
@@ -90,7 +183,11 @@ class _NutritionScreenState extends State<NutritionScreen> {
                         controller: _height,
                         label: 'Height',
                         hint: '170',
-                        suffix: 'cm'),
+                        suffix: 'cm',
+                        icon: Icons.height_rounded,
+                        accent: const Color(0xFF67DFF0),
+                        onChanged: (value) =>
+                            _saveString('nutrition.height', value)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -98,14 +195,19 @@ class _NutritionScreenState extends State<NutritionScreen> {
                         controller: _weight,
                         label: 'Weight',
                         hint: '70',
-                        suffix: 'kg'),
+                        suffix: 'kg',
+                        icon: Icons.monitor_weight_outlined,
+                        accent: const Color(0xFFFFB66E),
+                        onChanged: (value) =>
+                            _saveString('nutrition.weight', value)),
                   ),
                 ],
               ),
               const SizedBox(height: 18),
               const _FormSectionTitle(
                   title: 'SEX USED BY EQUATION',
-                  icon: Icons.accessibility_new_rounded),
+                  icon: Icons.accessibility_new_rounded,
+                  accent: Color(0xFF67DFF0)),
               const SizedBox(height: 9),
               _ChoiceRow<BiologicalSex>(
                 value: _sex,
@@ -113,27 +215,60 @@ class _NutritionScreenState extends State<NutritionScreen> {
                   (BiologicalSex.male, 'Male'),
                   (BiologicalSex.female, 'Female'),
                 ],
-                onChanged: (value) => setState(() => _sex = value),
+                accent: const Color(0xFF67DFF0),
+                onChanged: (value) {
+                  setState(() => _sex = value);
+                  _saveInt('nutrition.sex', value.index);
+                },
               ),
               const SizedBox(height: 18),
               const _FormSectionTitle(
-                  title: 'ACTIVITY LEVEL', icon: Icons.directions_run_rounded),
+                  title: 'ACTIVITY LEVEL',
+                  icon: Icons.directions_run_rounded,
+                  accent: Color(0xFF39DCC8)),
               const SizedBox(height: 9),
               DropdownButtonFormField<ActivityLevel>(
                 initialValue: _activity,
                 dropdownColor: const Color(0xFF172344),
-                decoration: const InputDecoration(),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: const Color(0xFF0D1730),
+                  prefixIcon: const Icon(
+                    Icons.directions_run_rounded,
+                    color: Color(0xFF39DCC8),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFF2A3960)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFF2A3960)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF39DCC8),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
                 style: const TextStyle(color: Colors.white),
                 items: ActivityLevel.values
                     .map((item) =>
                         DropdownMenuItem(value: item, child: Text(item.label)))
                     .toList(),
-                onChanged: (value) =>
-                    setState(() => _activity = value ?? _activity),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() => _activity = value);
+                  _saveInt('nutrition.activity', value.index);
+                },
               ),
               const SizedBox(height: 18),
               const _FormSectionTitle(
-                  title: 'YOUR GOAL', icon: Icons.flag_outlined),
+                  title: 'YOUR GOAL',
+                  icon: Icons.flag_outlined,
+                  accent: Color(0xFFFFB66E)),
               const SizedBox(height: 9),
               _ChoiceRow<NutritionGoal>(
                 value: _goal,
@@ -142,7 +277,11 @@ class _NutritionScreenState extends State<NutritionScreen> {
                   (NutritionGoal.maintain, 'Maintain'),
                   (NutritionGoal.gain, 'Gain'),
                 ],
-                onChanged: (value) => setState(() => _goal = value),
+                accent: const Color(0xFFFFB66E),
+                onChanged: (value) {
+                  setState(() => _goal = value);
+                  _saveInt('nutrition.goal', value.index);
+                },
               ),
               const SizedBox(height: 22),
               NeonPrimaryButton(
@@ -173,16 +312,29 @@ class _NutritionScreenState extends State<NutritionScreen> {
 }
 
 class _FormSectionTitle extends StatelessWidget {
-  const _FormSectionTitle({required this.title, required this.icon});
+  const _FormSectionTitle({
+    required this.title,
+    required this.icon,
+    this.accent = const Color(0xFF36D2CC),
+  });
 
   final String title;
   final IconData icon;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF36D2CC), size: 17),
+        Container(
+          width: 27,
+          height: 27,
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, color: accent, size: 16),
+        ),
         const SizedBox(width: 8),
         Text(
           title,
@@ -203,11 +355,13 @@ class _ChoiceRow<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.accent = const Color(0xFF39DCC8),
   });
 
   final T value;
   final List<(T, String)> options;
   final ValueChanged<T> onChanged;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +374,7 @@ class _ChoiceRow<T> extends StatelessWidget {
               value: options[index].$1,
               label: options[index].$2,
               selected: value == options[index].$1,
+              accent: accent,
               onTap: () => onChanged(options[index].$1),
             ),
           ),
@@ -235,12 +390,14 @@ class _ChoiceChip<T> extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.accent,
   });
 
   final T value;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -250,10 +407,12 @@ class _ChoiceChip<T> extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 7),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF293D75) : const Color(0xFF172344),
+          color: selected
+              ? accent.withValues(alpha: 0.16)
+              : const Color(0xFF172344),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: selected ? const Color(0xFF37CFC9) : const Color(0xFF2B3A60),
+            color: selected ? accent : const Color(0xFF2B3A60),
           ),
         ),
         child: Center(

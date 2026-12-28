@@ -12,6 +12,9 @@ A Flutter starter for an offline-first utilities app. The project uses a feature
 - Days calculator
 - BMI calculator
 - Daily Nutrition Calculator MVP (estimated energy and macronutrient targets)
+- Dice roller and coin toss with local result persistence
+- Name wheel with locally saved entries
+- Device-local persistence for calculator inputs and selected dates
 - Unit tests for calculation logic
 - No backend, account system, ads SDK, or billing SDK included yet
 
@@ -74,7 +77,7 @@ Keep calculation code independent of Flutter wherever possible. Do not call adve
 - **Riverpod:** used for state and dependency injection; avoid service locators unless a concrete need appears.
 - **GoRouter:** central route definitions.
 - **Offline-first:** current utilities run locally. Add remote services only when a user-facing requirement needs them.
-- **Storage:** no database is added until a feature needs persistent data. Preferences can be introduced for small settings; Drift/SQLite can be introduced for structured history.
+- **Storage:** `shared_preferences` keeps the last-used calculator inputs, dates, name wheel entries, and random tool results on-device. There is no account or cloud sync. A privacy screen lets the user clear saved values.
 
 ## Security baseline
 
@@ -103,6 +106,8 @@ This is a starter scaffold, not a production-certified release. Before publishin
 - Complete security and store-policy reviews.
 - Validate nutrition formulas and reference data with qualified sources.
 
+See [docs/PLAY_STORE_RELEASE.md](docs/PLAY_STORE_RELEASE.md) for Android signing and Play Console preparation. The privacy policy draft is in [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md).
+
 ## UI direction
 
-The home screen now uses the Premium Neon direction: midnight navy surfaces, restrained cyan/violet accents, a featured nutrition card, searchable utility tiles, and bottom navigation. Dark mode is the default; light theme remains available in the theme configuration for a future user preference.
+The app uses midnight navy surfaces with violet, cyan, teal, and amber accents. The home screen presents the calculators and random choice tools as distinct cards. Dark mode is the current default.

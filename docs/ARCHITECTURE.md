@@ -22,4 +22,4 @@ When ads and purchases are introduced, place them behind interfaces in a dedicat
 
 ## Data and privacy
 
-Do not persist health measurements by default. If history is later requested, make storage opt-in, explain retention, and provide deletion controls.
+The user requested that utilities remember their last inputs between visits. `shared_preferences` stores only the latest calculator fields, selected dates, name wheel entries, and latest random results locally. Do not add cloud sync or analytics without a separate user-facing requirement and privacy review. The in-app privacy screen explains this storage and provides a clear-data action.

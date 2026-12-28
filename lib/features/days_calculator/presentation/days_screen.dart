@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/local_preferences.dart';
 import '../../../core/widgets/neon_components.dart';
 import '../domain/days_calculator.dart';
 
@@ -16,6 +19,26 @@ class _DaysScreenState extends State<DaysScreen> {
 
   DateTime _start = DateTime.now();
   DateTime _end = DateTime.now().add(const Duration(days: 7));
+  bool _hasEditedDates = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreDates();
+  }
+
+  Future<void> _restoreDates() async {
+    final startValue = await LocalPreferences.getString('days.start');
+    final endValue = await LocalPreferences.getString('days.end');
+    if (!mounted || _hasEditedDates) return;
+    final start = startValue == null ? null : DateTime.tryParse(startValue);
+    final end = endValue == null ? null : DateTime.tryParse(endValue);
+    if (start == null && end == null) return;
+    setState(() {
+      if (start != null) _start = start;
+      if (end != null) _end = end;
+    });
+  }
 
   Future<void> _selectDate({required bool isStart}) async {
     final selected = await showDatePicker(
@@ -36,6 +59,7 @@ class _DaysScreenState extends State<DaysScreen> {
 
     if (selected == null || !mounted) return;
 
+    _hasEditedDates = true;
     setState(() {
       if (isStart) {
         _start = selected;
@@ -43,6 +67,10 @@ class _DaysScreenState extends State<DaysScreen> {
         _end = selected;
       }
     });
+    unawaited(LocalPreferences.setString(
+      isStart ? 'days.start' : 'days.end',
+      selected.toIso8601String(),
+    ));
   }
 
   DateTime _addMonthsClamped(DateTime date, int months) {

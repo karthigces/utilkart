@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +34,33 @@ class HomeScreen extends StatelessWidget {
       icon: Icons.restaurant_rounded,
       accent: Color(0xFFFFB66E),
       tint: Color(0xFF473323),
+    ),
+    _Tool(
+      title: 'Dice roller',
+      subtitle: 'Roll a classic six-sided die',
+      category: 'RANDOM & FUN',
+      route: '/dice',
+      svgAsset: 'assets/icons/dice.svg',
+      accent: Color(0xFFFFD27A),
+      tint: Color(0xFF473B29),
+    ),
+    _Tool(
+      title: 'Coin toss',
+      subtitle: 'Flip a coin and pick a side',
+      category: 'RANDOM & FUN',
+      route: '/coin-toss',
+      svgAsset: 'assets/icons/coin.svg',
+      accent: Color(0xFF67DFF0),
+      tint: Color(0xFF1C3F53),
+    ),
+    _Tool(
+      title: 'Name wheel',
+      subtitle: 'Let the wheel choose someone',
+      category: 'RANDOM & FUN',
+      route: '/name-wheel',
+      svgAsset: 'assets/icons/name_wheel.svg',
+      accent: Color(0xFFB59BFF),
+      tint: Color(0xFF302853),
     ),
   ];
 
@@ -80,7 +108,7 @@ class HomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
-                        '03 READY',
+                        '06 READY',
                         style: TextStyle(
                           color: Color(0xFF8E9DBF),
                           fontSize: 10,
@@ -98,6 +126,17 @@ class HomeScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 4),
                 const _OfflineNote(),
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/privacy'),
+                    icon: const Icon(Icons.shield_outlined, size: 17),
+                    label: const Text('Privacy & saved data'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFFAEBCE0),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -350,7 +389,8 @@ class _Tool {
     required this.subtitle,
     required this.category,
     required this.route,
-    required this.icon,
+    this.icon,
+    this.svgAsset,
     required this.accent,
     required this.tint,
   });
@@ -359,7 +399,8 @@ class _Tool {
   final String subtitle;
   final String category;
   final String route;
-  final IconData icon;
+  final IconData? icon;
+  final String? svgAsset;
   final Color accent;
   final Color tint;
 }
@@ -389,7 +430,14 @@ class _ToolCard extends StatelessWidget {
                   border:
                       Border.all(color: tool.accent.withValues(alpha: 0.22)),
                 ),
-                child: Icon(tool.icon, color: tool.accent, size: 26),
+                child: tool.svgAsset == null
+                    ? Icon(tool.icon, color: tool.accent, size: 26)
+                    : SvgPicture.asset(
+                        tool.svgAsset!,
+                        width: 27,
+                        height: 27,
+                        semanticsLabel: tool.title,
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(

@@ -159,6 +159,9 @@ class NeonInput extends StatelessWidget {
     required this.hint,
     this.suffix,
     this.keyboardType,
+    this.icon,
+    this.accent = const Color(0xFF39DCC8),
+    this.onChanged,
     super.key,
   });
 
@@ -167,6 +170,9 @@ class NeonInput extends StatelessWidget {
   final String hint;
   final String? suffix;
   final TextInputType? keyboardType;
+  final IconData? icon;
+  final Color accent;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +193,7 @@ class NeonInput extends StatelessWidget {
           controller: controller,
           keyboardType: keyboardType ??
               const TextInputType.numberWithOptions(decimal: true),
+          onChanged: onChanged,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 17,
@@ -195,6 +202,30 @@ class NeonInput extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             suffixText: suffix,
+            suffixStyle: TextStyle(
+              color: accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+            prefixIcon:
+                icon == null ? null : Icon(icon, color: accent, size: 19),
+            prefixIconConstraints: const BoxConstraints(minWidth: 42),
+            filled: true,
+            fillColor: const Color(0xFF0D1730),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFF2A3960)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFF2A3960)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: accent, width: 1.5),
+            ),
           ),
         ),
       ],

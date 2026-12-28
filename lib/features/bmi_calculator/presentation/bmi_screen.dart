@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/local_preferences.dart';
 import '../../../core/widgets/neon_components.dart';
 import '../domain/bmi_calculator.dart';
 
@@ -16,6 +19,26 @@ class _BmiScreenState extends State<BmiScreen> {
   final _calculator = const BmiCalculator();
   BmiResult? _result;
   String? _error;
+  bool _hasEditedInputs = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreInputs();
+  }
+
+  Future<void> _restoreInputs() async {
+    final weight = await LocalPreferences.getString('bmi.weight');
+    final height = await LocalPreferences.getString('bmi.height');
+    if (!mounted || _hasEditedInputs) return;
+    if (weight != null) _weightController.text = weight;
+    if (height != null) _heightController.text = height;
+  }
+
+  void _saveInput(String key, String value) {
+    _hasEditedInputs = true;
+    unawaited(LocalPreferences.setString(key, value));
+  }
 
   @override
   void dispose() {
@@ -99,6 +122,9 @@ class _BmiScreenState extends State<BmiScreen> {
                 label: 'Your weight',
                 hint: 'e.g. 53',
                 suffix: 'kg',
+                icon: Icons.monitor_weight_outlined,
+                accent: const Color(0xFF39DCC8),
+                onChanged: (value) => _saveInput('bmi.weight', value),
               ),
               const SizedBox(height: 20),
               NeonInput(
@@ -106,6 +132,9 @@ class _BmiScreenState extends State<BmiScreen> {
                 label: 'Your height',
                 hint: 'e.g. 164',
                 suffix: 'cm',
+                icon: Icons.height_rounded,
+                accent: const Color(0xFFB59BFF),
+                onChanged: (value) => _saveInput('bmi.height', value),
               ),
               const SizedBox(height: 22),
               NeonPrimaryButton(

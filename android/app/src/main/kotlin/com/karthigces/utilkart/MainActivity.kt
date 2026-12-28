@@ -1,4 +1,4 @@
-package com.example.utilkart
+package com.karthigces.utilkart
 
 import io.flutter.embedding.android.FlutterActivity
 

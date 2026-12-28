@@ -1,6 +1,6 @@
 # Automatic GitHub releases
 
-`.github/workflows/main-release.yml` builds a signed Android APK and creates a prerelease for each push to `main`. You can also start it manually from the repository's Actions tab.
+`.github/workflows/main-release.yml` builds a signed Android APK and creates a prerelease for each push to `main`. You can also start it manually from the repository's Actions tab. If any signing secret is missing, the workflow skips the release build instead of failing; add the secrets and start a manual run from `main` to publish.
 
 ## Required repository secrets
 

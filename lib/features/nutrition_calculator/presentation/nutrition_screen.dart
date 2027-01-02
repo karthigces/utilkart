@@ -302,7 +302,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
         ],
         const SizedBox(height: 14),
         const Text(
-          'Adult estimates only. This version estimates energy and macronutrients, not micronutrient RDAs. Not intended for pregnancy, lactation or medical nutrition therapy.',
+          'Adult estimates only. Protein is estimated at 0.8–2.0 g/kg/day by activity; sports nutrition guidance for athletes commonly gives 1.2–2.0 g/kg/day (ACSM, 2016; ISSN, 2017). Activity labels are approximate. Not intended for pregnancy, lactation or medical nutrition therapy.',
           style:
               TextStyle(color: Color(0xFF8998BA), fontSize: 11, height: 1.45),
         ),

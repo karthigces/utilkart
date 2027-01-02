@@ -154,7 +154,7 @@ class _RasiPicker extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: selected.id,
+            initialValue: selected.id,
             isExpanded: true,
             dropdownColor: const Color(0xFF172344),
             iconEnabledColor: const Color(0xFFC0A5FF),

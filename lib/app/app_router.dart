@@ -3,8 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../features/bmi_calculator/presentation/bmi_screen.dart';
 import '../features/chandrastama/presentation/chandrastama_screen.dart';
 import '../features/coin_toss/presentation/coin_toss_screen.dart';
-import '../features/dice/presentation/dice_screen.dart';
+import '../features/compass/presentation/compass_screen.dart';
 import '../features/days_calculator/presentation/days_screen.dart';
+import '../features/dice/presentation/dice_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/name_wheel/presentation/name_wheel_screen.dart';
 import '../features/nutrition_calculator/presentation/nutrition_screen.dart';
@@ -34,6 +35,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/privacy',
       builder: (context, state) => const PrivacyScreen(),
+    ),
+    GoRoute(
+      path: '/compass',
+      builder: (context, state) => const CompassScreen(),
     ),
   ],
 );

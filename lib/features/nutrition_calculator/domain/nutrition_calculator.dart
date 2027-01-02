@@ -121,14 +121,17 @@ class NutritionCalculator {
       );
     }
 
-    // 6. Calculate protein based on body weight and activity
+    // 6. Estimate protein from body weight and activity. Adult RDA is
+    //    0.8 g/kg/day; athlete guidance commonly gives 1.2–2.0 g/kg/day
+    //    (NIH ODS; AND/DoC/ACSM, 2016). The category values between these
+    //    reference points are broad app estimates, not exact source cutoffs.
 
     final proteinPerKg = switch (input.activityLevel) {
       ActivityLevel.sedentary => 0.8,
-      ActivityLevel.light => 1.0,
-      ActivityLevel.moderate => 1.4,
+      ActivityLevel.light => 1.2,
+      ActivityLevel.moderate => 1.25,
       ActivityLevel.very => 1.6,
-      ActivityLevel.extra => 1.8,
+      ActivityLevel.extra => 2.0,
     };
 
     final proteinGrams = input.weightKg * proteinPerKg;

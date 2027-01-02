@@ -18,6 +18,15 @@ class HomeScreen extends StatelessWidget {
       tint: Color(0xFF173A43),
     ),
     _Tool(
+      title: 'Compass',
+      subtitle: 'Find directions',
+      category: 'NAVIGATION',
+      route: '/compass',
+      icon: Icons.explore_rounded,
+      accent: Color(0xFF28D7D0),
+      tint: Color(0xFF162F43),
+    ),
+    _Tool(
       title: 'Chandrashtama day',
       subtitle: 'See today and your next period',
       category: 'ASTROLOGY',

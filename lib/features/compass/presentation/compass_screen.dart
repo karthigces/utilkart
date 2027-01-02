@@ -125,12 +125,6 @@ class CompassPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
 
-    final textStyle = const TextStyle(
-      color: Colors.white,
-      fontSize: 18,
-      fontWeight: FontWeight.bold,
-    );
-
     const labels = [
       'N',
       'NE',
@@ -172,33 +166,6 @@ class CompassPainter extends CustomPainter {
       );
     }
 
-    for (int i = 0; i < 4; i++) {
-      final angle = i * math.pi / 2;
-
-      final position = Offset(
-        center.dx + math.sin(angle) * (radius - 28),
-        center.dy - math.cos(angle) * (radius - 28),
-      );
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: labels[i],
-          style: textStyle.copyWith(
-            color: i == 0 ? const Color(0xFF28D7D0) : Colors.white,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      textPainter.paint(
-        canvas,
-        position -
-            Offset(
-              textPainter.width / 2,
-              textPainter.height / 2,
-            ),
-      );
-    }
     final tickPaint = Paint()
       ..color = Colors.white38
       ..strokeWidth = 1.5;
